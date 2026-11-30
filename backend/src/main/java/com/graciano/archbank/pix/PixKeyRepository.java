@@ -15,4 +15,6 @@ public interface PixKeyRepository extends JpaRepository<PixKey, UUID> {
     boolean existsByAccountIdAndKeyType(UUID accountId, PixKeyType keyType);
 
     List<PixKey> findAllByAccountUserId(UUID id);
+
+    boolean existsByKeyValue(String keyValue);
 }

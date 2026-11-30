@@ -62,8 +62,7 @@ class TransactionServiceTest {
         PixRequest pixRequest = new PixRequest(PixKeyType.CPF, "123456789", amountToSend, "Test Payment");
         TransactionResponse expectedResponse = buildTransactionResponse(TransactionType.PIX, amountToSend);
 
-        when(authenticatedUserProvider.getUser(authentication)).thenReturn(user);
-        when(accountRepository.findByUser(user)).thenReturn(originAccount);
+        when(authenticatedUserProvider.extractAccount(authentication)).thenReturn(originAccount);
         when(pixKeyRepository.findByKeyTypeAndKeyValue(pixRequest.keyType(), pixRequest.recipientKey()))
                 .thenReturn(Optional.of(pixKeys));
         when(transactionCoreService.executeTransaction(originAccount, destinationAccount, amountToSend, TransactionType.PIX,
@@ -83,8 +82,7 @@ class TransactionServiceTest {
         Account originAccount = buildAccount(user, new BigDecimal("200.00"));
         PixRequest pixRequest = new PixRequest(PixKeyType.CPF, "123456789", new BigDecimal("50.00"), "Test Payment");
 
-        when(authenticatedUserProvider.getUser(authentication)).thenReturn(user);
-        when(accountRepository.findByUser(user)).thenReturn(originAccount);
+        when(authenticatedUserProvider.extractAccount(authentication)).thenReturn(originAccount);
         when(pixKeyRepository.findByKeyTypeAndKeyValue(pixRequest.keyType(), pixRequest.recipientKey()))
                 .thenReturn(Optional.empty());
 
@@ -100,8 +98,7 @@ class TransactionServiceTest {
         PixKey pixKeys = buildPixKeys(originAccount);
         PixRequest request = new PixRequest(PixKeyType.CPF, "12345678910", new BigDecimal("50.00"), "Test Payment");
 
-        when(authenticatedUserProvider.getUser(authentication)).thenReturn(user);
-        when(accountRepository.findByUser(user)).thenReturn(originAccount);
+        when(authenticatedUserProvider.extractAccount(authentication)).thenReturn(originAccount);
         when(pixKeyRepository.findByKeyTypeAndKeyValue(request.keyType(), request.recipientKey()))
                 .thenReturn(Optional.of(pixKeys));
 
@@ -120,8 +117,7 @@ class TransactionServiceTest {
         TransferRequest transferRequest = new TransferRequest("123456789", "0001", amountToSend, "Test Transfer");
         TransactionResponse expectedResponse = buildTransactionResponse(TransactionType.TRANSFER, amountToSend);
 
-        when(authenticatedUserProvider.getUser(authentication)).thenReturn(user);
-        when(accountRepository.findByUser(user)).thenReturn(originAccount);
+        when(authenticatedUserProvider.extractAccount(authentication)).thenReturn(originAccount);
         when(accountRepository.findByAccountNumberAndBranch(transferRequest.accountNumber(), transferRequest.branch()))
                 .thenReturn(Optional.of(destinationAccount));
         when(transactionCoreService.executeTransaction(originAccount, destinationAccount, amountToSend, TransactionType.TRANSFER, transferRequest.description()))
@@ -142,8 +138,7 @@ class TransactionServiceTest {
         BigDecimal amountToSend = new BigDecimal("50.00");
         TransferRequest transferRequest = new TransferRequest("123456789", "0001", amountToSend, "Test Transfer");
 
-        when(authenticatedUserProvider.getUser(authentication)).thenReturn(user);
-        when(accountRepository.findByUser(user)).thenReturn(originAccount);
+        when(authenticatedUserProvider.extractAccount(authentication)).thenReturn(originAccount);
         when(accountRepository.findByAccountNumberAndBranch(transferRequest.accountNumber(), transferRequest.branch()))
                 .thenReturn(Optional.empty());
 
@@ -159,8 +154,7 @@ class TransactionServiceTest {
         Account originAccount = buildAccount(user, new BigDecimal("200.00"));
         TransferRequest request = new TransferRequest("123456789", "0001", new BigDecimal("50.00"), "Test Transfer");
 
-        when(authenticatedUserProvider.getUser(authentication)).thenReturn(user);
-        when(accountRepository.findByUser(user)).thenReturn(originAccount);
+        when(authenticatedUserProvider.extractAccount(authentication)).thenReturn(originAccount);
         when(accountRepository.findByAccountNumberAndBranch(request.accountNumber(), request.branch()))
                 .thenReturn(Optional.of(originAccount));
 
@@ -212,8 +206,7 @@ class TransactionServiceTest {
         WithdrawalRequest withdrawalRequest = new WithdrawalRequest(amount, "Test Withdrawal");
         TransactionResponse expectedResponse = buildTransactionResponse(TransactionType.WITHDRAWAL, amount);
 
-        when(authenticatedUserProvider.getUser(authentication)).thenReturn(user);
-        when(accountRepository.findByUser(user)).thenReturn(originAccount);
+        when(authenticatedUserProvider.extractAccount(authentication)).thenReturn(originAccount);
         when(transactionCoreService.executeTransaction(originAccount, null, amount, TransactionType.WITHDRAWAL, withdrawalRequest.description()))
                 .thenReturn(expectedResponse);
 
@@ -226,6 +219,7 @@ class TransactionServiceTest {
 
     private User buildUser() {
         return User.builder()
+                .id(UUID.randomUUID())
                 .name("Test")
                 .cpf("12345678910")
                 .email("test@email.com")

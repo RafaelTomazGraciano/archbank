@@ -9,7 +9,6 @@ import com.graciano.archbank.pix.PixKeyRepository;
 import com.graciano.archbank.security.AuthenticatedUserProvider;
 import com.graciano.archbank.transaction.dto.*;
 import com.graciano.archbank.transaction.enums.TransactionType;
-import com.graciano.archbank.user.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;

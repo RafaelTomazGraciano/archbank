@@ -1,7 +1,10 @@
 package com.graciano.archbank.account;
 
+import com.graciano.archbank.account.dto.AccountResponse;
+import com.graciano.archbank.security.AuthenticatedUserProvider;
 import com.graciano.archbank.user.User;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AccountService {
 
     private final AccountRepository accountRepository;
+    private final AuthenticatedUserProvider authenticatedUserProvider;
 
     private static final long XOR_MASK = 573210947L;
 
@@ -23,8 +27,9 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
-    public Account getAccountByUser(User user){
-        return accountRepository.findByUser(user);
+    public AccountResponse getMyAccount(Authentication authentication){
+        Account account = authenticatedUserProvider.extractAccount(authentication);
+        return toResponse(account);
     }
 
     private String generateAccountNumber() {
@@ -56,5 +61,14 @@ public class AccountService {
 
         int remainder = runningSum % 10;
         return (remainder == 0) ? 0 : 10 - remainder;
+    }
+
+    private AccountResponse toResponse(Account account){
+        return new AccountResponse(
+                account.getId(),
+                account.getAccountNumber(),
+                account.getBranch(),
+                account.getBalance()
+        );
     }
 }
